@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Escalímetro de guitarra</title>
-<meta name="description" content="Escalas de guitarra en un diapasón interactivo: pentatónicas, blues, mayor, menores y modos en todas las tonalidades. Con sonido, posiciones, colores a elección y PDF para imprimir.">
+<meta name="description" content="Escalas de guitarra en un diapasón interactivo: pentatónicas, blues, mayor, menores, modos, alterada y cromática en todas las tonalidades. Con sonido, posiciones, colores a elección y PDF para imprimir.">
 <meta property="og:title" content="Escalímetro de guitarra">
 <meta property="og:description" content="Escalas de guitarra en un diapasón interactivo, con sonido, posiciones y PDF para imprimir.">
 <meta property="og:type" content="website">
@@ -36,10 +36,10 @@ button,select{font-size:16px;font-weight:600;min-height:44px;border-radius:4px;c
 #neck{display:block;touch-action:pan-x pan-y}
 svg text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weight:600;text-anchor:middle;dominant-baseline:central}
 .n{cursor:pointer}.n.on rect:first-child{stroke:#00c9a7;stroke-width:6}
-#layers{align-items:center}#layers>div{display:flex;background:#fff;border-radius:4px}
-#layers input{width:48px;height:44px;padding:9px 6px 9px 12px;border:0;background:none;cursor:pointer;appearance:none;-webkit-appearance:none}
-#layers input::-webkit-color-swatch-wrapper{padding:0}#layers input::-webkit-color-swatch{border:1.5px solid #14171f59;border-radius:13px}#layers input::-moz-color-swatch{border:1.5px solid #14171f59;border-radius:13px}
-#top #layers div button{border:0;color:#14171f;background:none;padding:0 12px 0 4px}#top #layers .off{background:#ffffffa6}#top #layers .off button{text-decoration:line-through}
+.chips{align-items:center}.chips>div{display:flex;background:#fff;border-radius:4px}
+.chips input{flex:none;width:42px;height:44px;padding:9px 5px 9px 10px;border:0;background:none;cursor:pointer;appearance:none;-webkit-appearance:none}
+.chips input::-webkit-color-swatch-wrapper{padding:0}.chips input::-webkit-color-swatch{border:1.5px solid #14171f59;border-radius:13px}.chips input::-moz-color-swatch{border:1.5px solid #14171f59;border-radius:13px}
+#top .chips div button{border:0;color:#14171f;background:none;padding:0 10px 0 4px;white-space:nowrap}.chips button:first-child{padding-left:10px!important}#top .chips .off{background:#ffffffa6}#top .chips .off button{text-decoration:line-through}
 .opts{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
 .opts>div,.opts>label{display:grid;gap:4px;font-size:15px}
 #bpm{height:44px;width:150px;accent-color:#fff}
@@ -47,7 +47,6 @@ svg text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weig
 .rule{position:relative;height:88px;margin:34px 26px 14px;border-top:2px solid var(--ink)}
 .rule i{position:absolute;top:0;width:1.5px;height:12px;background:var(--soft)}
 .rule button{position:absolute;top:-22px;transform:translateX(-50%);width:44px;height:44px;border-radius:22px;border:0;background:var(--ink);color:var(--bg);padding:0}
-.rule button.r{background:#d6261c;color:#fff}.rule button.b{background:#2f66ff;color:#fff}
 .rule b{position:absolute;top:30px;transform:translateX(-50%);font-size:18px}
 .rule span{position:absolute;top:62px;transform:translateX(-50%);color:var(--soft);font-size:14px;white-space:nowrap}
 #boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px;margin-top:18px}
@@ -57,7 +56,9 @@ svg text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weig
 #boxes svg{display:block;width:100%;margin-top:8px;background:#fff;border-radius:3px}
 #boxes small{font:500 15px Barlow,sans-serif;color:var(--soft)}
 .sub{margin:0;color:var(--soft);max-width:66ch}
-@media(max-width:640px){#fams{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}#fams button{border-radius:4px;margin:0}#keys{grid-template-columns:repeat(6,minmax(0,1fr))}.rule{margin-inline:14px}.rule button{width:34px;height:34px;min-height:34px;top:-17px;font-size:14px}.rule b{font-size:15px}.rule span{font-size:13px}}
+@media(max-width:860px){#fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;width:100%}#fams button{border-radius:4px;margin:0}}
+@media(max-width:640px){#keys{grid-template-columns:repeat(6,minmax(0,1fr))}.rule{margin-inline:14px}.rule button{width:34px;height:34px;min-height:34px;top:-17px;font-size:14px}.rule b{font-size:15px}.rule span{font-size:13px}}
+.scroll{overflow-x:auto}
 </style></head><body>
 <main>
 <section id="top" class="band">
@@ -67,8 +68,9 @@ svg text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weig
 <div class="row"><div class="seg" id="fams" role="group" aria-label="Familia de escalas"></div></div>
 <div class="row" id="scales" role="group" aria-label="Escala"></div>
 <div class="row" id="keys" role="group" aria-label="Tonalidad"></div>
-<div class="row" id="layers" role="group" aria-label="Colores y capas" hidden></div>
-<p id="layHelp" style="margin:-4px 0 12px" hidden>Tocá el color para cambiarlo, o el nombre para mostrar u ocultar esas notas.</p>
+<div class="row chips" id="layers" role="group" aria-label="Colores y capas" hidden></div>
+<div class="row chips" id="notes" role="group" aria-label="Notas de la escala"></div>
+<p id="layHelp" style="margin:-4px 0 12px"></p>
 <div id="neckWrap" tabindex="0" aria-label="Diapasón, se desplaza de costado"><svg id="neck" role="img"></svg></div>
 <div class="opts">
 <div>Sonido<button id="play">Tocar escala</button></div>
@@ -85,7 +87,7 @@ svg text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weig
 <section class="band">
 <h2>Distancia entre las notas</h2>
 <p class="sub">Cada marca es un semitono, o sea un traste. Tocá una nota para escucharla.</p>
-<div class="rule" id="rule"></div>
+<div class="scroll" tabindex="0" aria-label="Distancias entre las notas"><div class="rule" id="rule"></div></div>
 <p class="sub" id="rel"></p>
 </section>
 <section class="band" style="padding-top:0">
@@ -97,7 +99,7 @@ svg text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weig
 <script>
 {
 const $=i=>document.getElementById(i);
-const FAMS=[['Pentatónicas y blues',['pm','pM','bm','bM']],['Mayor y menor',['maj','min','har','mel']],['Modos',['jon','dor','fri','lid','mix','eol','loc']],['Pentatónica + mayor',['sup']]];
+const FAMS=[['Pentatónicas y blues',['pm','pM','bm','bM']],['Mayor y menor',['maj','min','har','mel']],['Modos',['jon','dor','fri','lid','mix','eol','loc']],['Alterada y cromática',['alt','cro']],['Pentatónica + mayor',['sup']]];
 // f: fórmula; blue: nota blue agregada; add: grados que completan la mayor; ton: tónica menor relativa
 const SC={
 pm:{t:'Pentatónica menor',f:'1 b3 4 5 b7',d:'Cinco notas sin semitonos entre sí. Es la base de los solos de rock y blues.'},
@@ -115,8 +117,10 @@ lid:{t:'Lidio',f:'1 2 3 #4 5 6 7',p:5,d:'Mayor con cuarta aumentada, de sonido f
 mix:{t:'Mixolidio',f:'1 2 3 4 5 6 b7',p:7,d:'Mayor con séptima menor. Va natural sobre acordes de séptima dominante.'},
 eol:{t:'Eólico',f:'1 2 b3 4 5 b6 b7',p:9,d:'El sexto modo, idéntico a la menor natural.'},
 loc:{t:'Locrio',f:'1 b2 b3 4 b5 b6 b7',p:11,d:'Tiene la quinta disminuida, así que nunca suena del todo en reposo.'},
+alt:{t:'Alterada',f:'1 b2 b3 b4 b5 b6 b7',p:11,par:'mel',d:'El séptimo modo de la menor melódica. Se usa sobre acordes dominantes alterados que van a resolver.'},
+cro:{t:'Cromática',f:'1 b2 2 b3 3 4 b5 5 b6 6 b7 7',core:'1 b3 4 5 b7',d:'Las doce notas. Ocultá las que no quieras y armá tu propia escala o arpegio.'},
 sup:{t:'Mayor y pentatónica',f:'1 2 b3 3 4 5 6 7',blue:'b3',add:['4','7'],ton:'6',d:'La pentatónica dentro de la escala mayor, con la tónica de su relativa menor y la nota blue.'}};
-const TUN={std:['Estándar',[40,45,50,55,59,64]],half:['Medio tono abajo',[39,44,49,54,58,63]],full:['Un tono abajo',[38,43,48,53,57,62]],dropd:['Re grave (drop D)',[38,45,50,55,59,64]],dadgad:['DADGAD',[38,45,50,55,57,62]],openg:['Sol abierto',[38,43,50,55,59,62]]};
+const TUN={std:['Estándar',[40,45,50,55,59,64]],fourths:['Por cuartas (EADGCF)',[40,45,50,55,60,65]],half:['Medio tono abajo',[39,44,49,54,58,63]],full:['Un tono abajo',[38,43,48,53,57,62]],dropd:['Re grave (drop D)',[38,45,50,55,59,64]],dadgad:['DADGAD',[38,45,50,55,57,62]],openg:['Sol abierto',[38,43,50,55,59,62]]};
 const BASE=[0,2,4,5,7,9,11],LET='CDEFGAB',LAT=['Do','Re','Mi','Fa','Sol','La','Si'];
 const ROOTS=[['C'],['C#','Db'],['D'],['D#','Eb'],['E'],['F'],['F#','Gb'],['G'],['G#','Ab'],['A'],['A#','Bb'],['B']];
 const mod=(a,b)=>((a%b)+b)%b;
@@ -124,7 +128,11 @@ const accN=s=>[...s].reduce((a,c)=>a+(c=='#')-(c=='b'),0);
 const accS=n=>(n>0?'♯':'♭').repeat(Math.abs(n));
 const RED='#d6261c',INK='#14171f',BLU='#2f66ff',AMB='#f5b000';
 const LAYERS=[['pen','Pentatónica',INK],['add','Completan la mayor',AMB],['ton','Tónica menor',RED],['blue','Nota blue',BLU]];
-let S={key:9,sc:'pm',lab:'note',lat:true,fr:15,tun:'std',left:false,pos:0,bpm:160,off:[],cols:Object.fromEntries(LAYERS.map(l=>[l[0],l[2]]))};
+// Colores por grado: 2 y 4 comparten color
+const GRADES=[['g1','1',RED],['g24','2 y 4','#aeb8cf'],['g3','3','#087a43'],['g5','5',INK],['g6','6','#8a3fd1'],['g7','7',AMB]];
+const DEF=Object.fromEntries([...LAYERS,...GRADES].map(l=>[l[0],l[2]]));
+const grade=x=>x.d==SC[S.sc].blue?'blue':['g1','g24','g3','g24','g5','g6','g7'][x.n];
+let S={key:9,sc:'pm',lab:'note',lat:true,fr:15,tun:'std',left:false,pos:0,bpm:160,off:[],hid:[],cols:{...DEF}};
 const fam=()=>FAMS.findIndex(f=>f[1].includes(S.sc));
 
 function parse(d){const n=+d.replace(/\D/g,'')-1;return{d,n,semi:mod(BASE[n]+accN(d),12)}}
@@ -136,15 +144,24 @@ function spell(key,id){
     const ns=deg.map(g=>{const l=(L+g.n)%7;let a=mod(key+g.semi-BASE[l]+6,12)-6;if(g.d!=SC[id].blue)cost+=Math.abs(a)>1?4:Math.abs(a);return{...g,l,a,pc:(key+g.semi)%12}});
     if(!best||cost<best.cost)best={cost,ns};
   }
+  // En la cromática, sin dobles alteraciones
+  if(id=='cro')best.ns.forEach(x=>{if(Math.abs(x.a)>1){const b=[0,-1,1].find(a=>BASE.includes(mod(x.pc-a,12)));x.l=BASE.indexOf(mod(x.pc-b,12));x.a=b}});
   return best.ns;
 }
 const nm=(x,lat=S.lat)=>(lat?LAT[x.l]:LET[x.l])+accS(x.a);
 const dg=x=>x.d.replace('b','♭').replace('#','♯');
 const lab=x=>S.lab=='note'?nm(x):S.lab=='int'?dg(x):'';
 
-// Posiciones: 2 notas por cuerda (pentatónicas) o 3 (siete notas), siempre consecutivas
+// Pentatónica de la que salen las posiciones. En las de siete notas es la mayor (1 2 3 5 6) o la menor (1 3 4 5 7)
+// con las alteraciones propias de la escala
+function coreOf(notes,sc){
+  if(sc.core)return notes.filter(n=>sc.core.split(' ').includes(n.d));
+  if(notes.length==7){const ix=notes.some(n=>n.d=='3')?[0,1,2,4,5]:[0,2,3,4,6];return notes.filter(n=>ix.includes(n.n))}
+  return notes.filter(n=>n.d!=sc.blue&&!sc.add?.includes(n.d));
+}
+// Cinco posiciones: dos notas de la pentatónica por cuerda, y las demás notas de la escala en su lugar
 function positions(notes,open,sc){
-  const ext=notes.filter(n=>n.d==sc.blue||sc.add?.includes(n.d)),core=notes.filter(n=>!ext.includes(n)),k=core.length,per=k==5?2:3,out=[];
+  const core=coreOf(notes,sc),ext=notes.filter(n=>!core.includes(n)),k=5,per=2,out=[];
   for(let i=0;i<k;i++){
     const m0=open[0]+mod(core[i].pc-open[0],12);let seq=[],m=m0;
     for(let j=0;j<per*6;j++){const x=core[(i+j)%k];if(j)m+=mod(x.pc-core[(i+j-1)%k].pc,12);seq.push({x,m,s:Math.floor(j/per)})}
@@ -155,9 +172,10 @@ function positions(notes,open,sc){
       const a=Math.min(...seq.map(o=>o.f)),z=Math.max(...seq.map(o=>o.f)),add=[];
       for(const b of ext)for(let j=1;j<seq.length;j++){const p=seq[j-1],q=seq[j],m=p.m+mod(b.pc-p.m,12);
         if(m>p.m&&m<q.m){const low=m-open[q.s];add.push(p.s==q.s||low<a?{x:b,m,s:p.s,f:m-open[p.s]}:{x:b,m,s:q.s,f:low})}}
-      // En la superposición, también las notas agregadas en los extremos de la posición
-      if(sc.add)for(const b of ext){const p=seq[0],q=seq[seq.length-1],m=p.m-mod(p.m-b.pc,12),h=q.m+mod(b.pc-q.m,12);
-        if(m-open[0]>=a)add.push({x:b,m,s:0,f:m-open[0]});if(h-open[5]<=z)add.push({x:b,m:h,s:5,f:h-open[5]})}
+      // También las notas agregadas en los extremos de la posición
+      if(notes.length>6){const at=m=>notes.find(n=>n.pc==mod(m,12));
+        for(let m=seq[0].m-1;m-open[0]>=a;m--)if(at(m))add.push({x:at(m),m,s:0,f:m-open[0]});
+        for(let m=seq[seq.length-1].m+1;m-open[5]<=z;m++)if(at(m))add.push({x:at(m),m,s:5,f:m-open[5]})}
       seq=seq.concat(add).sort((a,b)=>a.m-b.m);
     }
     out.push({seq,lo:Math.min(...seq.map(o=>o.f)),hi:Math.max(...seq.map(o=>o.f)),n:i+1});
@@ -167,12 +185,12 @@ function positions(notes,open,sc){
 function calc(){const open=TUN[S.tun][1],notes=spell(S.key,S.sc),pos=positions(notes,open,SC[S.sc]);pos.forEach(p=>p.seq=p.seq.filter(o=>vis(o.x)));return{open,notes,pos}}
 // Capa de cada nota en la vista superpuesta; la tónica menor sin su capa vuelve a ser pentatónica
 const layer=x=>{const c=SC[S.sc];return x.d==c.blue?'blue':c.add.includes(x.d)?'add':x.d==c.ton&&!S.off.includes('ton')?'ton':'pen'};
-const vis=x=>!SC[S.sc].add||!S.off.includes(layer(x));
-const col=x=>SC[S.sc].add?S.cols[layer(x)]:x.d=='1'?RED:x.d==SC[S.sc].blue?BLU:INK;
+const vis=x=>!S.hid.includes(x.semi)&&(!SC[S.sc].add||!S.off.includes(layer(x)));
+const col=x=>SC[S.sc].add?S.cols[layer(x)]:S.cols[grade(x)];
 // Texto blanco u oscuro según cuál contraste más con el color elegido
 const lum=h=>[1,3,5].reduce((a,i,k)=>{const v=parseInt(h.slice(i,i+2),16)/255;return a+[.2126,.7152,.0722][k]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)},0);
-const tcol=x=>{const l=lum(col(x));return SC[S.sc].add&&(l+.05)/.0584>1.05/(l+.05)?INK:'#fff'};
-const edge=x=>SC[S.sc].add&&lum(col(x))>.6?'#626a7e':col(x); // borde para colores claros sobre el diapasón blanco
+const tcol=x=>{const l=lum(col(x));return(l+.05)/.0584>1.05/(l+.05)?INK:'#fff'};
+const edge=x=>lum(col(x))>.6?'#626a7e':col(x); // borde para colores claros sobre el diapasón blanco
 const ring=x=>SC[S.sc].add&&x.d=='1'; // tónica mayor: aro, mismo color que la pentatónica
 const INLAY=[3,5,7,9,12,15,17];
 
@@ -194,7 +212,7 @@ function neckSvg(C){
   for(let s=0;s<6;s++)for(let f=0;f<=N;f++){
     const x=by[(C.open[s]+f)%12];if(!x||!vis(x))continue;
     const on=!sel||inP.has(s+':'+f),t=lab(x),w=t.length>2?40:32,c=col(x);
-    h+=`<g class="n" data-m="${C.open[s]+f}" data-k="${s}:${f}"><rect x="${cx(f)-w/2}" y="${y(s)-16}" width="${w}" height="32" rx="16" fill="${on?c:'#fff'}" stroke="${on||sc.add?edge(x):'#aab1c4'}" stroke-width="${on||!sc.add?1.5:2.5}"/>${on&&ring(x)?`<rect class="rg" x="${cx(f)-w/2+2.5}" y="${y(s)-13.5}" width="${w-5}" height="27" rx="13.5" fill="none" stroke="${tcol(x)}" stroke-width="1.5"/>`:''}<text x="${cx(f)}" y="${y(s)+.5}" font-size="15" fill="${on?tcol(x):'#626a7e'}">${t}</text></g>`;
+    h+=`<g class="n" data-m="${C.open[s]+f}" data-k="${s}:${f}"><rect x="${cx(f)-w/2}" y="${y(s)-16}" width="${w}" height="32" rx="16" fill="${on?c:'#fff'}" stroke="${edge(x)}" stroke-width="${on?1.5:2.5}"/>${on&&ring(x)?`<rect class="rg" x="${cx(f)-w/2+2.5}" y="${y(s)-13.5}" width="${w-5}" height="27" rx="13.5" fill="none" stroke="${tcol(x)}" stroke-width="1.5"/>`:''}<text x="${cx(f)}" y="${y(s)+.5}" font-size="15" fill="${on?tcol(x):'#626a7e'}">${t}</text></g>`;
   }
   const e=$('neck');e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.setAttribute('width',W);e.setAttribute('height',H);e.innerHTML=h;
   e.setAttribute('aria-label',`Diapasón de ${N} trastes con ${title()}: ${C.notes.map(n=>nm(n)).join(', ')}`);
@@ -205,7 +223,7 @@ function boxSvg(p){
   for(let i=0;i<=n;i++)h+=`<line x1="${fx(L+i*cw)}" x2="${fx(L+i*cw)}" y1="20" y2="145" stroke="${!i&&a==1?INK:'#8c95ad'}" stroke-width="${!i&&a==1?5:1.5}"/>`;
   for(let s=0;s<6;s++)h+=`<line x1="${fx(L)}" x2="${fx(W-10)}" y1="${y(s)}" y2="${y(s)}" stroke="#5b6377" stroke-width="1.2"/>`;
   for(let f=a;f<=b;f++)h+=`<text x="${cx(f)}" y="164" font-size="14" fill="${INK}">${f}</text>`;
-  p.seq.forEach(o=>{const t=lab(o.x),w=t.length>2?30:23;h+=`<rect x="${cx(o.f)-w/2}" y="${y(o.s)-11.5}" width="${w}" height="23" rx="11.5" fill="${col(o.x)}"${SC[S.sc].add?` stroke="${edge(o.x)}"`:''}/>${ring(o.x)?`<rect x="${cx(o.f)-w/2+1.8}" y="${y(o.s)-9.7}" width="${w-3.6}" height="19.4" rx="9.7" fill="none" stroke="${tcol(o.x)}"/>`:''}<text x="${cx(o.f)}" y="${y(o.s)+.5}" font-size="13" fill="${tcol(o.x)}">${t}</text>`});
+  p.seq.forEach(o=>{const t=lab(o.x),w=t.length>2?30:23;h+=`<rect x="${cx(o.f)-w/2}" y="${y(o.s)-11.5}" width="${w}" height="23" rx="11.5" fill="${col(o.x)}" stroke="${edge(o.x)}"/>${ring(o.x)?`<rect x="${cx(o.f)-w/2+1.8}" y="${y(o.s)-9.7}" width="${w-3.6}" height="19.4" rx="9.7" fill="none" stroke="${tcol(o.x)}"/>`:''}<text x="${cx(o.f)}" y="${y(o.s)+.5}" font-size="13" fill="${tcol(o.x)}">${t}</text>`});
   return`<svg viewBox="0 0 ${W} 176" aria-hidden="true">${h}</svg>`;
 }
 const title=()=>`${SC[S.sc].t} de ${nm(spell(S.key,S.sc)[0])}`;
@@ -221,27 +239,33 @@ function draw(){
   btns('names',[[1,'Do Re Mi',S.lat],[0,'C D E',!S.lat]]);
   btns('frets',[12,15,17].map(f=>[f,f,f==S.fr]));
   $('scales').hidden=!!sc.add;$('layers').hidden=!sc.add;
-$('layHelp').hidden=!sc.add;
+  $('layHelp').textContent=sc.add?'Tocá un color para cambiarlo, o el nombre para mostrar u ocultar ese grupo. Con los botones de abajo ocultás una sola nota.':'Tocá un color para cambiarlo, o el nombre para mostrar u ocultar esa nota.'+(C.notes.some(n=>grade(n)=='g24')&&!sc.blue?' El 2 y el 4 comparten color.':'');
   LAYERS.forEach(([k,t])=>{const b=$('lay-'+k),off=S.off.includes(k),n=sc.add&&C.notes.find(n=>n.d==(k=='ton'?sc.ton:k=='blue'?sc.blue:0));
     b.textContent=t+(n?': '+nm(n):'');b.setAttribute('aria-pressed',!off);b.parentNode.className=off?'off':'';$('col-'+k).value=S.cols[k]});
-  $('colReset').hidden=LAYERS.every(l=>S.cols[l[0]]==l[2]);
+  // Los selectores se rehacen solo si cambian las notas, para no cerrar la paleta mientras se elige
+  const sig=[S.sc,S.key,S.lat].join();
+  if($('notes').dataset.sig!=sig){$('notes').dataset.sig=sig;
+    $('notes').innerHTML=C.notes.map(n=>`<div>${sc.add?'':`<input type="color" id="nc-${n.semi}" data-c="${grade(n)}" aria-label="Color del ${dg(n)}">`}<button id="nt-${n.semi}" data-v="${n.semi}">${dg(n)} ${nm(n)}</button></div>`).join('')+'<button id="showAll" data-v="all">Mostrar todas</button><button id="colReset" data-v="reset">Colores originales</button>'}
+  C.notes.forEach(n=>{const b=$('nt-'+n.semi),off=S.hid.includes(n.semi),c=$('nc-'+n.semi);b.setAttribute('aria-pressed',!off);b.parentNode.className=off?'off':'';if(c)c.value=S.cols[grade(n)]});
+  $('showAll').hidden=!S.hid.length;
+  $('colReset').hidden=(sc.add?LAYERS.map(l=>l[0]):C.notes.map(grade)).every(k=>S.cols[k]==DEF[k]);
   $('tuning').value=S.tun;$('lefty').setAttribute('aria-pressed',S.left);
   $('bpm').value=S.bpm;$('bpmT').textContent=`Velocidad: ${S.bpm} notas/min`;
   neckSvg(C);
   let r='';for(let i=0;i<=12;i++)r+=`<i style="left:${i/12*100}%"></i>`;
   const all=[...C.notes.map(n=>({...n,at:n.semi})),{...C.notes[0],at:12}];
-  all.forEach((n,i)=>{const L=n.at/12*100;r+=`<button data-s="${n.at}" class="${sc.add?'':n.d=='1'?'r':n.d==sc.blue?'b':''}" style="left:${L}%${sc.add?`;background:${!vis(n)?'#8a92a8':col(n)==INK?'var(--ink)':col(n)};color:${col(n)==INK?'var(--bg)':tcol(n)};box-shadow:0 0 0 1.5px var(--bg)${ring(n)?',inset 0 0 0 2px var(--ink),inset 0 0 0 3.5px var(--bg)':''}`:''}" aria-label="Escuchar ${nm(n)}">${dg(n)}</button><b style="left:${L}%">${nm(n)}</b>`;
+  all.forEach((n,i)=>{const L=n.at/12*100;r+=`<button data-s="${n.at}" style="left:${L}%;${vis(n)?'':'opacity:.25;'}background:${col(n)==INK?'var(--ink)':col(n)};color:${col(n)==INK?'var(--bg)':tcol(n)};box-shadow:0 0 0 1.5px var(--bg)${ring(n)?',inset 0 0 0 2px var(--ink),inset 0 0 0 3.5px var(--bg)':''}" aria-label="Escuchar ${nm(n)}">${dg(n)}</button><b style="left:${L}%">${nm(n)}</b>`;
     if(i){const g=n.at-all[i-1].at;r+=`<span style="left:${(n.at-g/2)/12*100}%">${['','½','1','1½','2'][g]}</span>`}});
-  $('rule').innerHTML=r;
+  $('rule').innerHTML=r;$('rule').style.minWidth=S.sc=='cro'?'620px':'';
   let rel='Los números de abajo son tonos: ½ es un traste y 1 son dos trastes.';
   const other=(k,id)=>`la ${{maj:'escala mayor',min:'menor natural'}[id]||SC[id].t.toLowerCase().replace('blues','escala de blues')} de ${nm(spell(mod(k,12),id)[0])}`,R={pm:[3,'pM'],pM:[9,'pm'],bm:[3,'bM'],bM:[9,'bm'],maj:[9,'min'],min:[3,'maj']}[S.sc];
   if(R)rel+=` Tiene las mismas notas que ${other(S.key+R[0],R[1])}.`;
-  else if(sc.p)rel+=` Tiene las mismas notas que ${other(S.key-sc.p,'maj')}.`;
+  else if(sc.p)rel+=` Tiene las mismas notas que ${other(S.key-sc.p,sc.par||'maj')}.`;
   if(sc.add)rel+=` La pentatónica mayor de ${nm(C.notes[0])} y la pentatónica menor de ${nm(C.notes.find(n=>n.d==sc.ton))} son las mismas cinco notas.`;
   $('rel').textContent=rel;
-  const seven=C.pos.length==7;
-  $('boxT').textContent=`${seven?'Siete':'Cinco'} posiciones para tocarla`;
-  $('boxS').textContent=sc.add?'Las cinco posiciones de la pentatónica, con las notas agregadas en su lugar. El aro marca la tónica mayor. Elegí una posición para resaltarla en el diapasón y tocarla.':`${seven?'Tres notas por cuerda':'Dos notas por cuerda'+(sc.blue?' más la nota blue, en azul':'')}. La tónica va en rojo. Elegí una posición para resaltarla en el diapasón y tocarla.`;
+  const core=coreOf(C.notes,sc);
+  $('boxT').textContent='Cinco posiciones para tocarla';
+  $('boxS').textContent=(sc.add?'Las cinco posiciones de la pentatónica, con las notas agregadas en su lugar. El aro marca la tónica mayor.':C.notes.length>6?`Salen de las cinco posiciones de la pentatónica (${core.map(dg).join(' ')}), completadas con las demás notas de la escala.`:'Dos notas por cuerda'+(sc.blue?' más la nota blue.':'.'))+' Elegí una posición para resaltarla en el diapasón y tocarla.';
   const a=document.activeElement?.closest?.('#boxes button')?.dataset.v;
   $('boxes').innerHTML=C.pos.map(p=>`<button data-v="${p.n}" aria-pressed="${p.n==S.pos}"><h3>Posición ${p.n}</h3><small>Trastes ${p.lo} a ${p.hi}</small>${boxSvg(p)}</button>`).join('');
   if(a)$('boxes').children[a-1]?.focus();
@@ -266,11 +290,12 @@ function play(){
 }
 const set=(k,v)=>{stop();S[k]=v;draw()};
 const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b.dataset.v)});
-on('fams',v=>{if(v!=fam()){S.pos=0;set('sc',FAMS[v][1][0])}});
-on('scales',v=>{S.pos=0;set('sc',v)});on('keys',v=>set('key',+v));on('labels',v=>set('lab',v));on('names',v=>set('lat',v=='1'));on('frets',v=>set('fr',+v));
-$('layers').innerHTML=LAYERS.map(([k,t])=>`<div><input type="color" id="col-${k}" data-c="${k}" aria-label="Color de ${t}"><button id="lay-${k}" data-v="${k}">${t}</button></div>`).join('')+'<button id="colReset" data-v="reset" hidden>Colores originales</button>';
-$('layers').addEventListener('input',e=>{const k=e.target.dataset.c;if(k){S.cols[k]=e.target.value;draw()}});
-on('layers',v=>v=='reset'?set('cols',Object.fromEntries(LAYERS.map(l=>[l[0],l[2]]))):set('off',S.off.includes(v)?S.off.filter(k=>k!=v):[...S.off,v]));on('lefty',()=>{set('left',!S.left);$('neckWrap').scrollLeft=S.left?1e4:0});on('play',play);on('boxes',v=>set('pos',S.pos==v?0:+v));
+on('fams',v=>{if(v!=fam()){S.pos=0;S.hid=[];set('sc',FAMS[v][1][0])}});
+on('scales',v=>{if(v==S.sc)return;S.pos=0;S.hid=[];set('sc',v)});on('keys',v=>set('key',+v));on('labels',v=>set('lab',v));on('names',v=>set('lat',v=='1'));on('frets',v=>set('fr',+v));
+$('layers').innerHTML=LAYERS.map(([k,t])=>`<div><input type="color" id="col-${k}" data-c="${k}" aria-label="Color de ${t}"><button id="lay-${k}" data-v="${k}">${t}</button></div>`).join('');
+for(const id of['layers','notes'])$(id).addEventListener('input',e=>{const k=e.target.dataset.c;if(k){S.cols[k]=e.target.value;draw()}});
+on('notes',v=>v=='reset'?set('cols',{...DEF}):v=='all'?set('hid',[]):set('hid',S.hid.includes(+v)?S.hid.filter(k=>k!=v):[...S.hid,+v]));
+on('layers',v=>set('off',S.off.includes(v)?S.off.filter(k=>k!=v):[...S.off,v]));on('lefty',()=>{set('left',!S.left);$('neckWrap').scrollLeft=S.left?1e4:0});on('play',play);on('boxes',v=>set('pos',S.pos==v?0:+v));
 $('tuning').innerHTML=Object.entries(TUN).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 $('tuning').addEventListener('change',e=>set('tun',e.target.value));
 $('bpm').addEventListener('input',e=>{S.bpm=+e.target.value;$('bpmT').textContent=`Velocidad: ${S.bpm} notas/min`;try{localStorage.setItem('escalimetro',JSON.stringify(S))}catch{}});
@@ -281,7 +306,7 @@ $('rule').addEventListener('click',e=>{const b=e.target.closest('button');if(b)p
 const asc=s=>s.replace(/♯/g,'#').replace(/♭/g,'b');
 function makePdf(J){
   const d=new J({unit:'mm',format:'a4'}),p2=calc();d.setFont('helvetica','bold');d.setFontSize(20);d.setTextColor(INK);d.text(asc(title()),12,18);
-  d.setFont('helvetica','normal');d.setFontSize(10.5);d.text(asc(`Notas: ${p2.notes.map(n=>nm(n)).join('  ')}     Intervalos: ${p2.notes.map(dg).join('  ')}     Afinación: ${TUN[S.tun][0]}`),12,25);
+  d.setFont('helvetica','normal');d.setFontSize(S.sc=='cro'?8.5:10.5);d.text(asc(`Notas: ${p2.notes.map(n=>nm(n)).join('  ')}     Intervalos: ${p2.notes.map(dg).join('  ')}     Afinación: ${TUN[S.tun][0]}`),12,25);
   const grid=(x0,y0,w,gap,a,b,list,r)=>{
     const L=8,cw=(w-L)/(b-a+1),fx=x=>S.left?2*x0+w-x:x,cx=f=>fx(f?x0+L+(f-a+.5)*cw:x0+L/2-.5),y=s=>y0+(5-s)*gap;
     d.setDrawColor(130);for(let i=0;i<=b-a+1;i++){d.setLineWidth(!i&&a==1?1:.25);const x=fx(x0+L+i*cw);d.line(x,y0,x,y0+5*gap)}
@@ -291,7 +316,8 @@ function makePdf(J){
   };
   const by={},l=[];p2.notes.forEach(n=>by[n.pc]=n);
   for(let s=0;s<6;s++)for(let f=0;f<=S.fr;f++){const x=by[(p2.open[s]+f)%12];if(x&&vis(x))l.push({x,s,f})}
-  if(SC[S.sc].add){let x=13.5;d.setFontSize(9.5);LAYERS.filter(q=>!S.off.includes(q[0])).forEach(([k,t])=>{d.setFillColor(S.cols[k]);d.circle(x,30,1.6,'F');d.setTextColor(INK);d.text(t,x+3,31.1);x+=d.getTextWidth(t)+10});d.text('Aro: tónica mayor',x,31.1)}
+  {const sup=SC[S.sc].add,v=p2.notes.filter(vis);let x=13.5;d.setFontSize(9.5);
+  [...LAYERS,...GRADES].filter(q=>v.some(n=>(sup?layer(n):grade(n))==q[0])).forEach(([k,t])=>{d.setFillColor(S.cols[k]);d.circle(x,30,1.6,'F');d.setTextColor(INK);d.text(t,x+3,31.1);x+=d.getTextWidth(t)+10});if(sup)d.text('Aro: tónica mayor',x,31.1)}
   grid(12,38,186,7.5,1,S.fr,l,3.1);
   p2.pos.forEach((p,i)=>{const x=12+(i%2)*97,y=99+Math.floor(i/2)*49;d.setTextColor(INK);d.setFontSize(11);d.text(`Posición ${p.n}`,x,y-6);const[a,b]=win(p);grid(x,y,88,6,a,b,p.seq,2.6)});
   return d;
@@ -308,7 +334,7 @@ $('pdf').addEventListener('click',()=>pdfClick(descarga));
 
 function start(saved){
   let o=saved;if(!o)try{o=JSON.parse(localStorage.getItem('escalimetro'))}catch{}
-  if(o&&SC[o.sc]&&TUN[o.tun]&&ROOTS[o.key]&&[12,15,17].includes(o.fr)){for(const k in S)if(typeof o[k]==typeof S[k])S[k]=o[k];if(!Array.isArray(S.off))S.off=[];S.cols=Object.fromEntries(LAYERS.map(l=>[l[0],/^#[0-9a-f]{6}$/i.test(o.cols?.[l[0]])?o.cols[l[0]]:l[2]]))}
+  if(o&&SC[o.sc]&&TUN[o.tun]&&ROOTS[o.key]&&[12,15,17].includes(o.fr)){for(const k in S)if(typeof o[k]==typeof S[k])S[k]=o[k];if(!Array.isArray(S.off))S.off=[];S.hid=Array.isArray(o.hid)?o.hid:[];S.cols=Object.fromEntries(Object.keys(DEF).map(k=>[k,/^#[0-9a-f]{6}$/i.test(o.cols?.[k])?o.cols[k]:DEF[k]]))}
   draw();if(S.left)$('neckWrap').scrollLeft=1e4;let w=0;const ro=new ResizeObserver(()=>{const c=$('neckWrap').clientWidth;if(c!=w){w=c;neckSvg(C)}});ro.observe($('neckWrap'));
 }
 start();
